@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-/* Layout: app de una columna con 3 vistas (Consultas / Procesos / Equipo).
+/* Layout: app de una columna con 4 vistas (Consultas / Procesos / Equipo / Glosario).
    Identidad Estilo Oficina: grafito cálido + acento ámbar madera (mobiliario). */
 :root{
   --bg:#f3f0ec; --surface:#ffffff; --surface-2:#ede7df; --header-bg:#ffffff;
@@ -182,6 +182,15 @@ h1,h2,h3{font-family:"Space Grotesk","Inter",system-ui,sans-serif;margin:0;text-
   transition:opacity .2s,transform .2s;pointer-events:none;z-index:30}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Buscador: oculta la "x" nativa (ya hay botón propio) */
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.tab:focus-visible,.chip:focus-visible,.iconbtn:focus-visible,.wa:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* WhatsApp */
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.wa{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-soft);
+  border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;text-decoration:none}
+.wa svg{width:14px;height:14px}
+.person .acts{margin-top:6px}
 </style>
 </head>
 <body>
@@ -189,217 +198,48 @@ h1,h2,h3{font-family:"Space Grotesk","Inter",system-ui,sans-serif;margin:0;text-
 <header class="site">
   <div class="site__in">
     <div class="brand">
-      <div class="logo">EO</div>
+      <div class="logo" aria-hidden="true">EO</div>
       <div class="brand__txt">
         <span class="brand__name">Estilo Oficina</span>
         <span class="brand__sub">¿A quién consulto?</span>
       </div>
       <span class="brand__spacer"></span>
       <button class="iconbtn" id="copy" type="button">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
         Enlace
       </button>
     </div>
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-view="consultas" aria-selected="true">Consultas</button>
-      <button class="tab" role="tab" data-view="procesos" aria-selected="false">Procesos</button>
-      <button class="tab" role="tab" data-view="equipo" aria-selected="false">Equipo</button>
-      <button class="tab" role="tab" data-view="glosario" aria-selected="false">Glosario</button>
+    <div class="tabs" role="tablist" aria-label="Secciones">
+      <button class="tab" role="tab" id="tab-consultas" data-view="consultas" aria-controls="view-consultas" aria-selected="true">Consultas</button>
+      <button class="tab" role="tab" id="tab-procesos" data-view="procesos" aria-controls="view-procesos" aria-selected="false" tabindex="-1">Procesos</button>
+      <button class="tab" role="tab" id="tab-equipo" data-view="equipo" aria-controls="view-equipo" aria-selected="false" tabindex="-1">Equipo</button>
+      <button class="tab" role="tab" id="tab-glosario" data-view="glosario" aria-controls="view-glosario" aria-selected="false" tabindex="-1">Glosario</button>
     </div>
   </div>
 </header>
 
+<main>
 <!-- ============ CONSULTAS ============ -->
-<main class="wrap view" id="view-consultas">
+<section class="wrap view" id="view-consultas" role="tabpanel" aria-labelledby="tab-consultas">
   <div class="callout">
-    <span class="mk">👋</span>
+    <span class="mk" aria-hidden="true">👋</span>
     <p><b>Encuentra al toque a quién consultar.</b> Escribe lo que necesitas o filtra por área; cada tema tiene un responsable. Así resolvemos más rápido y cada área apoya mejor.</p>
   </div>
 
   <div class="search">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Busca: vacaciones, stock, entrega, descuento…" aria-label="Buscar una consulta">
     <button class="search__clear" id="clear" type="button" aria-label="Limpiar">✕</button>
   </div>
-  <div class="chips" id="chips">
-    <button class="chip" data-cat="all" aria-pressed="true">Todas</button>
-    <button class="chip" data-cat="planta" aria-pressed="false"><span class="dot dot--planta"></span>Planta</button>
-    <button class="chip" data-cat="almacen" aria-pressed="false"><span class="dot dot--almacen"></span>Almacén</button>
-    <button class="chip" data-cat="diseno" aria-pressed="false"><span class="dot dot--diseno"></span>Diseño</button>
-    <button class="chip" data-cat="rrhh" aria-pressed="false"><span class="dot dot--rrhh"></span>RR.HH.</button>
-    <button class="chip" data-cat="conta" aria-pressed="false"><span class="dot dot--conta"></span>Contabilidad</button>
-    <button class="chip" data-cat="comercial" aria-pressed="false"><span class="dot dot--comercial"></span>Comercial</button>
-    <button class="chip" data-cat="gerencia" aria-pressed="false"><span class="dot dot--gerencia"></span>Gerencia</button>
-  </div>
+  <div class="chips" id="chips" role="group" aria-label="Filtrar por área"></div>
 
-  <p class="count" id="count"></p>
-  <div class="grid" id="grid">
-
-    <article class="card" data-cat="planta">
-      <div class="card__top"><span class="dot dot--planta"></span><span class="cat">Planta</span></div>
-      <h3 class="need">¿De qué material es un mueble o cómo se fabrica?</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Adolfo García</span><span class="who__role">Jefe de Planta</span></div>
-    </article>
-
-    <article class="card" data-cat="planta">
-      <div class="card__top"><span class="dot dot--planta"></span><span class="cat">Planta</span></div>
-      <h3 class="need">Fechas de fabricación y de entrega</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Wagner García</span><span class="who__role">Coordinador — Adolfo García como respaldo</span></div>
-    </article>
-
-    <article class="card" data-cat="planta">
-      <div class="card__top"><span class="dot dot--planta"></span><span class="cat">Planta</span></div>
-      <h3 class="need">¿En qué etapa está mi proyecto? ¿Cuándo sale?</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Wagner García</span><span class="who__role">Coordinador</span></div>
-      <p class="note">Los asesores le preguntan a Wagner el avance de su venta.</p>
-    </article>
-
-    <article class="card" data-cat="planta">
-      <div class="card__top"><span class="dot dot--planta"></span><span class="cat">Planta</span></div>
-      <h3 class="need">Corte y armado de melamina</h3>
-      <div class="who"><span class="who__to">Encargado</span><span class="who__name">Adolfo García</span><span class="who__role">Jefe de Planta — con apoyo de Wagner</span></div>
-    </article>
-
-    <article class="card" data-cat="planta">
-      <div class="card__top"><span class="dot dot--planta"></span><span class="cat">Planta · Metal</span></div>
-      <h3 class="need">Fabricación en metal</h3>
-      <div class="who"><span class="who__to">Encargada</span><span class="who__name">Osmary</span><span class="who__role">Encargada de Metal — apellido por confirmar</span></div>
-    </article>
-
-    <article class="card" data-cat="almacen">
-      <div class="card__top"><span class="dot dot--almacen"></span><span class="cat">Almacén</span></div>
-      <h3 class="need">Stock de piezas, material o herramientas</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Miguel Calixtro</span><span class="who__role">Almacén de planta</span></div>
-    </article>
-
-    <article class="card" data-cat="almacen">
-      <div class="card__top"><span class="dot dot--almacen"></span><span class="cat">Almacén</span></div>
-      <h3 class="need">Coordinar el despacho o traslado de un pedido</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Miguel Calixtro</span><span class="who__role">Almacén — lo coordina el vendedor</span></div>
-    </article>
-
-    <article class="card" data-cat="diseno">
-      <div class="card__top"><span class="dot dot--diseno"></span><span class="cat">Diseño</span></div>
-      <h3 class="need">Un problema en el flujo de trabajo de los arquitectos</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Bruno Guzmán</span><span class="who__role">Jefe de Diseño</span></div>
-    </article>
-
-    <article class="card" data-cat="diseno">
-      <div class="card__top"><span class="dot dot--diseno"></span><span class="cat">Diseño</span></div>
-      <h3 class="need">Coordinar una visita técnica a un cliente</h3>
-      <div class="who"><span class="who__to">Lo coordina</span><span class="who__name">Bruno Guzmán</span><span class="who__role">Jefe de Diseño</span></div>
-    </article>
-
-    <article class="card" data-cat="diseno">
-      <div class="card__top"><span class="dot dot--diseno"></span><span class="cat">Diseño</span></div>
-      <h3 class="need">Fichas, planos o especificaciones de un mueble</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Bruno Guzmán</span><span class="who__role">Jefe de Diseño</span></div>
-    </article>
-
-    <article class="card" data-cat="rrhh">
-      <div class="card__top"><span class="dot dot--rrhh"></span><span class="cat">RR.HH.</span></div>
-      <h3 class="need">¿Cuántos días de vacaciones me tocan?</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Lisbeth Parra</span><span class="who__role">Recursos Humanos</span></div>
-    </article>
-
-    <article class="card" data-cat="rrhh">
-      <div class="card__top"><span class="dot dot--rrhh"></span><span class="cat">RR.HH.</span></div>
-      <h3 class="need">Pedir un permiso o justificar una falta</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Jhostyn García</span><span class="who__role">Con apoyo de Lisbeth Parra</span></div>
-    </article>
-
-    <article class="card" data-cat="rrhh">
-      <div class="card__top"><span class="dot dot--rrhh"></span><span class="cat">RR.HH.</span></div>
-      <h3 class="need">Boletas y temas de personal</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Lisbeth Parra</span><span class="who__role">Recursos Humanos</span></div>
-    </article>
-
-    <article class="card" data-cat="conta">
-      <div class="card__top"><span class="dot dot--conta"></span><span class="cat">Contabilidad</span></div>
-      <h3 class="need">Pagos a proveedores y facturación</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Jhostyn García y Lisbeth Parra</span><span class="who__role">Contabilidad</span></div>
-    </article>
-
-    <article class="card" data-cat="conta">
-      <div class="card__top"><span class="dot dot--conta"></span><span class="cat">Contabilidad</span></div>
-      <h3 class="need">Adelantos, caja chica o viáticos</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Jhostyn García</span><span class="who__role">Compras y Contabilidad</span></div>
-    </article>
-
-    <article class="card" data-cat="conta">
-      <div class="card__top"><span class="dot dot--conta"></span><span class="cat">Contabilidad</span></div>
-      <h3 class="need">¿Entró el adelanto de un cliente?</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Jhostyn García y Lisbeth Parra</span><span class="who__role">Contabilidad</span></div>
-    </article>
-
-    <article class="card" data-cat="conta">
-      <div class="card__top"><span class="dot dot--conta"></span><span class="cat">Compras</span></div>
-      <h3 class="need">Compra de insumos para una orden</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Jhostyn García</span><span class="who__role">Compras</span></div>
-    </article>
-
-    <article class="card" data-cat="comercial">
-      <div class="card__top"><span class="dot dot--comercial"></span><span class="cat">Comercial</span></div>
-      <h3 class="need">Precio o cotización de un proyecto</h3>
-      <div class="who"><span class="who__to">Lo ve</span><span class="who__name">El vendedor a cargo</span><span class="who__role">Con aprobación de Gerencia si hay descuento</span></div>
-    </article>
-
-    <article class="card" data-cat="comercial">
-      <div class="card__top"><span class="dot dot--comercial"></span><span class="cat">Comercial</span></div>
-      <h3 class="need">Un reclamo de un cliente después de la entrega</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">El vendedor a cargo</span><span class="who__role">Es quien hace el seguimiento del cliente</span></div>
-    </article>
-
-    <article class="card" data-cat="comercial">
-      <div class="card__top"><span class="dot dot--comercial"></span><span class="cat">Comercial · Empresa</span></div>
-      <h3 class="need">Datos de la empresa para cotizaciones y OC</h3>
-      <div class="who"><span class="who__to">Razón social · RUC</span><span class="who__name">Estilo Oficina Perú S.A.C.</span><span class="who__role">RUC 20610058133</span></div>
-      <p class="note">Actividad: fabricación de partes y piezas de carpintería para edificios y construcciones.</p>
-    </article>
-
-    <article class="card" data-cat="gerencia">
-      <div class="card__top"><span class="dot dot--gerencia"></span><span class="cat">Gerencia</span></div>
-      <h3 class="need">Un descuento a un cliente</h3>
-      <div class="who"><span class="who__to">Lo aprueba</span><span class="who__name">Gerencia</span><span class="who__role">El vendedor coordina el tope junto a Gerencia</span></div>
-    </article>
-
-    <article class="card" data-cat="gerencia">
-      <div class="card__top"><span class="dot dot--gerencia"></span><span class="cat">Gerencia</span></div>
-      <h3 class="need">Dar crédito a una constructora</h3>
-      <div class="who"><span class="who__to">Lo aprueba</span><span class="who__name">Gerencia</span><span class="who__role">Previa coordinación del vendedor, según contrato u OC</span></div>
-    </article>
-
-    <article class="card" data-cat="gerencia">
-      <div class="card__top"><span class="dot dot--gerencia"></span><span class="cat">Gerencia</span></div>
-      <h3 class="need">Una decisión que ninguna área puede resolver</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Gerencia</span><span class="who__role">Último escalón, no el primero</span></div>
-    </article>
-
-    <article class="card" data-cat="comercial">
-      <div class="card__top"><span class="dot dot--comercial"></span><span class="cat">Comercial · Urgencias</span></div>
-      <h3 class="need">Una entrega no llega o hay un reclamo urgente de obra</h3>
-      <div class="who"><span class="who__to">Escala en orden</span><span class="who__name">1) El vendedor a cargo</span><span class="who__role">2) Wagner (coordinación) o Adolfo (planta) · 3) Gerencia</span></div>
-    </article>
-
-    <article class="card" data-cat="conta">
-      <div class="card__top"><span class="dot dot--conta"></span><span class="cat">Compras</span></div>
-      <h3 class="need">Contacto de un proveedor (melamina, herrajes, transporte)</h3>
-      <div class="who"><span class="who__to">Consulta a</span><span class="who__name">Jhostyn García</span><span class="who__role">Compras — lista de proveedores por completar</span></div>
-    </article>
-
-    <article class="card" data-cat="rrhh">
-      <div class="card__top"><span class="dot dot--rrhh"></span><span class="cat">RR.HH. · Horarios</span></div>
-      <h3 class="need">Horario de atención y turnos</h3>
-      <div class="who"><span class="who__to">Horario de labores</span><span class="who__name">7:00 am – 5:30 pm</span><span class="who__role">Planta y oficina</span></div>
-      <p class="note">Atención al público y proveedores: 8:00 am – 5:00 pm.</p>
-    </article>
-
-  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
   <div class="empty" id="empty">No hay ninguna consulta con ese término. Prueba con otra palabra, o escribe a quien creas más cercano al tema.</div>
-</main>
+</section>
 
 <!-- ============ PROCESOS ============ -->
-<main class="wrap view" id="view-procesos" hidden>
+<section class="wrap view" id="view-procesos" role="tabpanel" aria-labelledby="tab-procesos" hidden>
   <p class="lead">Documentos oficiales de la empresa. Aquí se cuelgan el proceso de ventas y los que se vayan creando. Los enlaces se activan cuando el documento esté publicado.</p>
   <div class="grid">
 
@@ -409,7 +249,7 @@ h1,h2,h3{font-family:"Space Grotesk","Inter",system-ui,sans-serif;margin:0;text-
         <div><div class="doc__h">Proceso de venta, fabricación y entrega</div><div class="doc__meta">Procedimiento EO-PR-VEN-001</div></div>
       </div>
       <span class="badge badge--draft">Borrador v1.1</span>
-      <div class="doc__link">Enlace por agregar — cuando el documento esté alojado lo conecto aquí.</div>
+      <div class="doc__link">Enlace por agregar cuando el documento esté publicado.</div>
     </div>
 
     <div class="doc">
@@ -440,57 +280,20 @@ h1,h2,h3{font-family:"Space Grotesk","Inter",system-ui,sans-serif;margin:0;text-
     </div>
 
   </div>
-</main>
+</section>
 
 <!-- ============ EQUIPO ============ -->
-<main class="wrap view" id="view-equipo" hidden>
+<section class="wrap view" id="view-equipo" role="tabpanel" aria-labelledby="tab-equipo" hidden>
   <div class="note-strip">
-    <span class="mk">📇</span>
-    <p><b>Teléfonos y correos: por completar.</b> La lista que me pasaste (constancia del SCTR) trae los nombres, no los contactos. Cuando me des un número de WhatsApp por persona, activo el botón para escribirles directo. Los DNI no se publican aquí por seguridad.</p>
+    <span class="mk" aria-hidden="true">📇</span>
+    <p><b>Contactos en camino.</b> Pronto podrás escribirle por WhatsApp a cada responsable desde aquí. Mientras tanto, búscalos en planta u oficina.</p>
   </div>
-
   <div class="grp">Responsables por área</div>
-  <div class="people">
-    <div class="person"><div class="ava">WG</div><div class="person__b"><span class="person__n">Wagner García</span><span class="person__r">Coordinador</span><span class="person__c">Proyectos · fechas · fabricación</span></div></div>
-    <div class="person"><div class="ava">AG</div><div class="person__b"><span class="person__n">Adolfo García</span><span class="person__r">Jefe de Planta</span><span class="person__c">Fabricación · corte y armado</span></div></div>
-    <div class="person"><div class="ava">OS</div><div class="person__b"><span class="person__n">Osmary</span><span class="person__r">Encargada de Metal</span><span class="person__c">Apellido por confirmar</span></div></div>
-    <div class="person"><div class="ava">MC</div><div class="person__b"><span class="person__n">Miguel Calixtro</span><span class="person__r">Almacén</span><span class="person__c">Stock · despachos</span></div></div>
-    <div class="person"><div class="ava">BG</div><div class="person__b"><span class="person__n">Bruno Guzmán</span><span class="person__r">Jefe de Diseño</span><span class="person__c">Arquitectos · fichas · visitas técnicas</span></div></div>
-    <div class="person"><div class="ava">JG</div><div class="person__b"><span class="person__n">Jhostyn García</span><span class="person__r">Compras y Contabilidad</span><span class="person__c">Insumos · adelantos · permisos</span></div></div>
-    <div class="person"><div class="ava">LP</div><div class="person__b"><span class="person__n">Lisbeth Parra</span><span class="person__r">RR.HH. y Contabilidad</span><span class="person__c">Personal · pagos</span></div></div>
-  </div>
-
-  <div class="grp">Todo el equipo (24)</div>
-  <ul class="roster">
-    <li>Yoherdenzon Yoshet Bravo Liendo</li>
-    <li>Miguel Ángel Calixtro Rivera <span>· Almacén</span></li>
-    <li>Cristhian Jesús Carreño Sosa</li>
-    <li>Ángel Boris Cuzcano Gamarra</li>
-    <li>Vanessa Ghirem De La Cruz Loayza</li>
-    <li>Josemaría Favio Donayre Cuba</li>
-    <li>Geraldine Brishette Figueroa Figueroa</li>
-    <li>Adolfo Rubén García Marcelo <span>· Jefe de Planta</span></li>
-    <li>Enrique Hipólito García Marcelo</li>
-    <li>Jesús Kender García Marcelo</li>
-    <li>Jhostyn Kender García Marcelo <span>· Compras</span></li>
-    <li>Wagner Adrián García Vara <span>· Coordinador</span></li>
-    <li>Milagros Elva García Marcelo</li>
-    <li>Bruno Alexander Guzmán Góngora <span>· Diseño</span></li>
-    <li>Paul Alessandro Jiménez Cárdenas</li>
-    <li>Nels Jeferson López Lima</li>
-    <li>Medardo Luque Rojas</li>
-    <li>Arli Luque Rojas</li>
-    <li>Lisbeth Pamela Parra Espinoza <span>· RR.HH.</span></li>
-    <li>Magín Pizango Pinedo</li>
-    <li>Paolo Rodrigo Salazar Castillo</li>
-    <li>Deyvid Israel Sánchez Lara</li>
-    <li>Yhina Alyson Tirado Sanca</li>
-    <li>Jorge Villacrez De Souza</li>
-  </ul>
-</main>
+  <div class="people" id="people"></div>
+</section>
 
 <!-- ============ GLOSARIO ============ -->
-<main class="wrap view" id="view-glosario" hidden>
+<section class="wrap view" id="view-glosario" role="tabpanel" aria-labelledby="tab-glosario" hidden>
   <style>
     .gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px}
     .term{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 14px;box-shadow:var(--shadow)}
@@ -527,42 +330,185 @@ h1,h2,h3{font-family:"Space Grotesk","Inter",system-ui,sans-serif;margin:0;text-
     <div class="term"><h3>Ficha homologada</h3><p>Ficha de producto validada según los requisitos del comprador (por ejemplo, una RVM del Estado).</p></div>
     <div class="term"><h3>Plazo de entrega</h3><p>Días que tiene la empresa para entregar, contados desde la OC. Incumplirlo genera penalidad.</p></div>
   </div>
+</section>
 </main>
 
 <footer class="foot">
-  <p><b>Estilo Oficina — Directorio de consultas.</b> Borrador de trabajo, versión 0.4 · 25-nov-2026. Para tenerlo a la mano: abre este enlace en tu celular y usa “Agregar a la pantalla de inicio”.</p>
+  <p><b>Estilo Oficina — Directorio de consultas.</b> Borrador de trabajo, versión 0.5 · 10-dic-2026. Para tenerlo a la mano: abre este enlace en tu celular y usa “Agregar a la pantalla de inicio”.</p>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* =====================================================================
+   DATOS — editar aquí. Todo lo que se ve en Consultas y Equipo sale de
+   estas listas; no hace falta tocar el HTML.
+   ===================================================================== */
+
+/* Enlace oficial para compartir (por ejemplo el enlace público del
+   directorio). Si queda vacío, el botón "Enlace" copia la dirección actual. */
+var SHARE_URL = '';
+
+/* Áreas, en el orden en que se muestran. */
+var AREAS = [
+  {id:'planta',    label:'Planta'},
+  {id:'almacen',   label:'Almacén'},
+  {id:'diseno',    label:'Diseño'},
+  {id:'rrhh',      label:'RR.HH.'},
+  {id:'conta',     label:'Contabilidad'},
+  {id:'comercial', label:'Comercial'},
+  {id:'gerencia',  label:'Gerencia'}
+];
+
+/* Responsables. "wa": número de WhatsApp con código de país, solo
+   dígitos (ej. '51987654321'). Si está vacío, no se muestra el botón. */
+var PEOPLE = {
+  wagner:  {name:'Wagner García',   role:'Coordinador',            focus:'Proyectos · fechas · fabricación', wa:''},
+  adolfo:  {name:'Adolfo García',   role:'Jefe de Planta',         focus:'Fabricación · corte y armado',     wa:''},
+  osmary:  {name:'Osmary',          role:'Encargada de Metal',     focus:'Fabricación en metal',             wa:''}, /* TODO: apellido */
+  miguel:  {name:'Miguel Calixtro', role:'Almacén',                focus:'Stock · despachos',                wa:''},
+  bruno:   {name:'Bruno Guzmán',    role:'Jefe de Diseño',         focus:'Arquitectos · fichas · visitas técnicas', wa:''},
+  jhostyn: {name:'Jhostyn García',  role:'Compras y Contabilidad', focus:'Insumos · adelantos · permisos',    wa:''},
+  lisbeth: {name:'Lisbeth Parra',   role:'RR.HH. y Contabilidad',  focus:'Personal · pagos',                 wa:''}
+};
+
+/* Consultas. area: id de AREAS · tag: etiqueta si difiere del área ·
+   to: "Consulta a", "Lo aprueba"… · who/role: lo que se muestra ·
+   people: ids de PEOPLE para los botones de WhatsApp ·
+   kw: sinónimos para el buscador (no se muestran). */
+var CONSULTAS = [
+  {area:'planta', need:'¿De qué material es un mueble o cómo se fabrica?', to:'Consulta a', who:'Adolfo García', role:'Jefe de Planta', people:['adolfo'],
+   kw:'material acabado madera tablero fabricacion como se hace'},
+  {area:'planta', need:'Fechas de fabricación y de entrega', to:'Consulta a', who:'Wagner García', role:'Coordinador — Adolfo García como respaldo', people:['wagner','adolfo'],
+   kw:'plazo fecha cuando entrega demora tiempo cronograma'},
+  {area:'planta', need:'¿En qué etapa está mi proyecto? ¿Cuándo sale?', to:'Consulta a', who:'Wagner García', role:'Coordinador', people:['wagner'],
+   note:'Los asesores le preguntan a Wagner el avance de su venta.', kw:'avance estado pedido orden seguimiento produccion'},
+  {area:'planta', need:'Corte y armado de melamina', to:'Encargado', who:'Adolfo García', role:'Jefe de Planta — con apoyo de Wagner', people:['adolfo','wagner'],
+   kw:'corte armado ensamblaje tablero canto'},
+  {area:'planta', tag:'Planta · Metal', need:'Fabricación en metal', to:'Encargada', who:'Osmary', role:'Encargada de Metal', people:['osmary'],
+   kw:'metal soldadura estructura patas fierro tubo'},
+  {area:'almacen', need:'Stock de piezas, material o herramientas', to:'Consulta a', who:'Miguel Calixtro', role:'Almacén de planta', people:['miguel'],
+   kw:'inventario existencias hay herrajes piezas herramienta material'},
+  {area:'almacen', need:'Coordinar el despacho o traslado de un pedido', to:'Consulta a', who:'Miguel Calixtro', role:'Almacén — lo coordina el vendedor', people:['miguel'],
+   kw:'despacho envio traslado salida camion guia flete reparto'},
+  {area:'diseno', need:'Un problema en el flujo de trabajo de los arquitectos', to:'Consulta a', who:'Bruno Guzmán', role:'Jefe de Diseño', people:['bruno'],
+   kw:'arquitecto diseno flujo problema'},
+  {area:'diseno', need:'Coordinar una visita técnica a un cliente', to:'Lo coordina', who:'Bruno Guzmán', role:'Jefe de Diseño', people:['bruno'],
+   kw:'visita medicion medidas obra levantamiento'},
+  {area:'diseno', need:'Fichas, planos o especificaciones de un mueble', to:'Consulta a', who:'Bruno Guzmán', role:'Jefe de Diseño', people:['bruno'],
+   kw:'ficha tecnica plano render medidas especificacion dibujo'},
+  {area:'rrhh', need:'¿Cuántos días de vacaciones me tocan?', to:'Consulta a', who:'Lisbeth Parra', role:'Recursos Humanos', people:['lisbeth'],
+   kw:'vacaciones descanso dias libres'},
+  {area:'rrhh', need:'Pedir un permiso o justificar una falta', to:'Consulta a', who:'Jhostyn García', role:'Con apoyo de Lisbeth Parra', people:['jhostyn','lisbeth'],
+   kw:'permiso falta inasistencia tardanza descanso medico licencia'},
+  {area:'rrhh', need:'Boletas y temas de personal', to:'Consulta a', who:'Lisbeth Parra', role:'Recursos Humanos', people:['lisbeth'],
+   kw:'boleta sueldo planilla pago remuneracion contrato cts gratificacion'},
+  {area:'rrhh', tag:'RR.HH. · Horarios', need:'Horario de atención y turnos', to:'Horario de labores', who:'7:00 am – 5:30 pm', role:'Planta y oficina',
+   note:'Atención al público y proveedores: 8:00 am – 5:00 pm.', kw:'horario hora entrada salida turno atencion'},
+  {area:'conta', need:'Pagos a proveedores y facturación', to:'Consulta a', who:'Jhostyn García y Lisbeth Parra', role:'Contabilidad', people:['jhostyn','lisbeth'],
+   kw:'pago proveedor factura facturar comprobante'},
+  {area:'conta', need:'Adelantos, caja chica o viáticos', to:'Consulta a', who:'Jhostyn García', role:'Compras y Contabilidad', people:['jhostyn'],
+   kw:'adelanto caja chica viatico movilidad reembolso gasto'},
+  {area:'conta', need:'¿Entró el adelanto de un cliente?', to:'Consulta a', who:'Jhostyn García y Lisbeth Parra', role:'Contabilidad', people:['jhostyn','lisbeth'],
+   kw:'deposito transferencia abono cobro pago cliente'},
+  {area:'conta', tag:'Compras', need:'Compra de insumos para una orden', to:'Consulta a', who:'Jhostyn García', role:'Compras', people:['jhostyn'],
+   kw:'compra insumo material pedido requerimiento'},
+  {area:'conta', tag:'Compras', need:'Contacto de un proveedor (melamina, herrajes, transporte)', to:'Consulta a', who:'Jhostyn García', role:'Compras', people:['jhostyn'],
+   kw:'proveedor contacto telefono melamina herrajes transporte'},
+  {area:'comercial', need:'Precio o cotización de un proyecto', to:'Lo ve', who:'El vendedor a cargo', role:'Con aprobación de Gerencia si hay descuento',
+   kw:'precio cotizacion presupuesto costo cuanto cuesta proforma'},
+  {area:'comercial', need:'Un reclamo de un cliente después de la entrega', to:'Consulta a', who:'El vendedor a cargo', role:'Es quien hace el seguimiento del cliente',
+   kw:'reclamo queja garantia posventa falla'},
+  {area:'comercial', tag:'Comercial · Urgencias', need:'Una entrega no llega o hay un reclamo urgente de obra', to:'Escala en orden', who:'1) El vendedor a cargo',
+   role:'2) Wagner (coordinación) o Adolfo (planta) · 3) Gerencia', people:['wagner','adolfo'], kw:'urgente urgencia emergencia retraso escalar no llega'},
+  {area:'comercial', tag:'Comercial · Empresa', need:'Datos de la empresa para cotizaciones y OC', to:'Razón social · RUC', who:'Estilo Oficina Perú S.A.C.', role:'RUC 20610058133',
+   note:'Actividad: fabricación de partes y piezas de carpintería para edificios y construcciones.', kw:'ruc razon social datos empresa direccion'},
+  {area:'gerencia', need:'Un descuento a un cliente', to:'Lo aprueba', who:'Gerencia', role:'El vendedor coordina el tope junto a Gerencia',
+   kw:'descuento rebaja precio especial'},
+  {area:'gerencia', need:'Dar crédito a una constructora', to:'Lo aprueba', who:'Gerencia', role:'Previa coordinación del vendedor, según contrato u OC',
+   kw:'credito plazo de pago constructora'},
+  {area:'gerencia', need:'Una decisión que ninguna área puede resolver', to:'Consulta a', who:'Gerencia', role:'Último escalón, no el primero',
+   kw:'decision gerente aprobacion'}
+];
+
+/* ===================================================================== */
 (function(){
-  /* --- Tabs --- */
-  var tabs=[].slice.call(document.querySelectorAll('.tab')),
-      views={consultas:document.getElementById('view-consultas'),
-             procesos:document.getElementById('view-procesos'),
-             equipo:document.getElementById('view-equipo'),
-             glosario:document.getElementById('view-glosario')};
-  function show(name){
-    if(!views[name])name='consultas';
-    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.view===name?'true':'false');});
-    Object.keys(views).forEach(function(k){views[k].hidden=(k!==name);});
-    try{if(location.hash.slice(1)!==name)history.replaceState(null,'',name==='consultas'?location.pathname:'#'+name);}catch(e){}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+  var areaIdx={};AREAS.forEach(function(a,i){areaIdx[a.id]=i;});
+  var WA_ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+  function waLink(id){
+    var p=PEOPLE[id]; if(!p||!/^\d{8,15}$/.test(p.wa||''))return null;
+    var a=el('a','wa'); a.href='https://wa.me/'+p.wa; a.target='_blank'; a.rel='noopener';
+    a.innerHTML=WA_ICON; a.appendChild(document.createTextNode(p.name.split(' ')[0]));
+    a.setAttribute('aria-label','Escribir por WhatsApp a '+p.name); return a;
   }
-  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.view);window.scrollTo(0,0);});});
+
+  /* --- Render: chips --- */
+  var chipBox=document.getElementById('chips');
+  function chip(id,label){var b=el('button','chip');b.type='button';b.dataset.cat=id;b.setAttribute('aria-pressed',id==='all'?'true':'false');
+    if(id!=='all'){b.appendChild(el('span','dot dot--'+id));}b.appendChild(document.createTextNode(label));chipBox.appendChild(b);}
+  chip('all','Todas'); AREAS.forEach(function(a){chip(a.id,a.label);});
+
+  /* --- Render: tarjetas (ordenadas por área, estable) --- */
+  var grid=document.getElementById('grid');
+  var items=CONSULTAS.map(function(c,i){return {c:c,i:i};}).sort(function(x,y){
+    return (areaIdx[x.c.area]-areaIdx[y.c.area])||(x.i-y.i);}).map(function(x){return x.c;});
+  var cards=items.map(function(c){
+    var area=AREAS[areaIdx[c.area]]||{label:c.area};
+    var card=el('article','card'); card.dataset.cat=c.area;
+    var top=el('div','card__top'); top.appendChild(el('span','dot dot--'+c.area)); top.appendChild(el('span','cat',c.tag||area.label)); card.appendChild(top);
+    card.appendChild(el('h3','need',c.need));
+    var who=el('div','who'); who.appendChild(el('span','who__to',c.to||'Consulta a')); who.appendChild(el('span','who__name',c.who));
+    if(c.role)who.appendChild(el('span','who__role',c.role)); card.appendChild(who);
+    if(c.note)card.appendChild(el('p','note',c.note));
+    var links=(c.people||[]).map(waLink).filter(Boolean);
+    if(links.length){var acts=el('div','acts');links.forEach(function(l){acts.appendChild(l);});card.appendChild(acts);}
+    grid.appendChild(card);
+    var ppl=(c.people||[]).map(function(id){var p=PEOPLE[id];return p?p.name+' '+p.role:'';}).join(' ');
+    card._text=norm([c.tag,area.label,c.need,c.to,c.who,c.role,c.note,c.kw,ppl].join(' '));
+    return card;
+  });
+
+  /* --- Render: equipo --- */
+  var peopleBox=document.getElementById('people');
+  Object.keys(PEOPLE).forEach(function(id){
+    var p=PEOPLE[id], box=el('div','person');
+    var ini=p.name.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase()||'·';
+    box.appendChild(el('div','ava',ini));
+    var b=el('div','person__b'); b.appendChild(el('span','person__n',p.name)); b.appendChild(el('span','person__r',p.role)); b.appendChild(el('span','person__c',p.focus));
+    var l=waLink(id); if(l){var acts=el('div','acts');acts.appendChild(l);b.appendChild(acts);}
+    box.appendChild(b); peopleBox.appendChild(box);
+  });
+
+  /* --- Tabs (clic, flechas del teclado y #hash) --- */
+  var tabs=[].slice.call(document.querySelectorAll('.tab')), views={};
+  tabs.forEach(function(t){views[t.dataset.view]=document.getElementById('view-'+t.dataset.view);});
+  function show(name,focus){
+    if(!views[name])name='consultas';
+    tabs.forEach(function(t){var on=t.dataset.view===name;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;if(on&&focus)t.focus();});
+    Object.keys(views).forEach(function(k){views[k].hidden=(k!==name);});
+    try{if(location.hash.slice(1)!==name)history.replaceState(null,'',name==='consultas'?location.pathname+location.search:'#'+name);}catch(e){}
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){show(t.dataset.view);window.scrollTo(0,0);});
+    t.addEventListener('keydown',function(e){
+      var j=null;
+      if(e.key==='ArrowRight')j=(i+1)%tabs.length; else if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;
+      else if(e.key==='Home')j=0; else if(e.key==='End')j=tabs.length-1;
+      if(j!==null){e.preventDefault();show(tabs[j].dataset.view,true);}
+    });
+  });
   window.addEventListener('hashchange',function(){show(location.hash.slice(1)||'consultas');});
 
   /* --- Buscador + chips --- */
   var q=document.getElementById('q'),clear=document.getElementById('clear'),
-      chipBox=document.getElementById('chips'),cards=[].slice.call(document.querySelectorAll('#grid .card')),
       count=document.getElementById('count'),empty=document.getElementById('empty'),
       total=cards.length,activeCat='all';
-  function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
-  var text=cards.map(function(c){return norm(c.textContent);});
   function apply(){
-    var term=norm(q.value.trim()),shown=0;
-    cards.forEach(function(c,i){
-      var vis=(activeCat==='all'||c.dataset.cat===activeCat)&&(!term||text[i].indexOf(term)>-1);
+    var words=norm(q.value).split(/\s+/).filter(Boolean),shown=0;
+    cards.forEach(function(c){
+      var vis=(activeCat==='all'||c.dataset.cat===activeCat)&&words.every(function(w){return c._text.indexOf(w)>-1;});
       c.hidden=!vis; if(vis)shown++;
     });
     empty.classList.toggle('on',shown===0);
@@ -570,6 +516,7 @@ h1,h2,h3{font-family:"Space Grotesk","Inter",system-ui,sans-serif;margin:0;text-
     clear.classList.toggle('on',q.value.length>0);
   }
   q.addEventListener('input',apply);
+  q.addEventListener('keydown',function(e){if(e.key==='Escape'&&q.value){q.value='';apply();}});
   clear.addEventListener('click',function(){q.value='';q.focus();apply();});
   chipBox.addEventListener('click',function(e){
     var b=e.target.closest('.chip'); if(!b)return;
@@ -580,9 +527,11 @@ h1,h2,h3{font-family:"Space Grotesk","Inter",system-ui,sans-serif;margin:0;text-
 
   /* --- Copiar enlace --- */
   var toast=document.getElementById('toast'),tt;
-  function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on');},1800);}
+  function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on');},2200);}
+  var framed=false; try{framed=window.self!==window.top;}catch(e){framed=true;}
   document.getElementById('copy').addEventListener('click',function(){
-    var url=location.href.split('#')[0];
+    var url=SHARE_URL||(!framed&&location.href.split('#')[0]);
+    if(!url){say('Copia el enlace desde el botón Compartir de la página');return;}
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(url).then(function(){say('Enlace copiado');},function(){say('Copia el enlace desde la barra');});
     }else{say('Copia el enlace desde la barra');}
